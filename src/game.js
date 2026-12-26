@@ -107,28 +107,40 @@ function createGame({ platform, config = {} }) {
   // 右上角「更多 → 分享」：返回给平台的分享内容
   platform.onShareRequest(() => sharePayload());
 
+  /* 每个手指各自记着自己的落点：'stage' | 'btn:sound' | 'btn:help' | 'btn:share' | 'recoat'。
+     这样「一指按住舞台、另一指点按钮」时互不干扰，松手也不会把压力卡在按下状态。 */
+  const pointerTargets = new Map();
+
+  function refreshPressedId() {
+    let id = '';
+    for (const target of pointerTargets.values()) {
+      if (target === 'stage') continue;
+      id = target.replace(/^btn:/, '');
+    }
+    view.pressedId = id;
+  }
+
   function onDown(p) {
     const x = p.x;
     const y = p.y;
+    const pid = p.id === undefined ? 0 : p.id;
 
     if (phase === 'start') {
       if (hitRect(panels.startButton(layout), x, y, 14)) {
         beginPlay();
-        view.pressedId = 'start';
+        pointerTargets.set(pid, 'start');
       }
       return;
     }
 
     if (panel === 'help') {
       const hit = panels.helpHit(layout, x, y);
-      view.pressedId = hit === 'outside' ? 'outside' : hit;
       if (hit === 'close' || hit === 'primary' || hit === 'outside') closePanel();
       return;
     }
 
     if (panel === 'share') {
       const hit = panels.shareHit(layout, x, y);
-      view.pressedId = hit;
       if (hit === 'close' || hit === 'outside') closePanel();
       else if (hit === 'save') saveShareCard();
       else if (hit === 'share') shareToFriend();
@@ -138,26 +150,30 @@ function createGame({ platform, config = {} }) {
     // 底栏按钮
     for (const b of layout.actions) {
       if (hitRect(b, x, y, 4)) {
-        view.pressedId = b.id;
+        pointerTargets.set(pid, `btn:${b.id}`);
+        refreshPressedId();
         return;
       }
     }
 
     // 再来一只
     if (crisp.broken && !view.recoat && hitRect(layout.recoat, x, y, 6)) {
-      view.pressedId = 'recoat';
+      pointerTargets.set(pid, 'recoat');
+      refreshPressedId();
       return;
     }
 
     // 舞台
     if (hitRect(layout.hit, x, y)) {
-      view.pressedId = 'stage';
+      if (view.recoat) return;
+      pointerTargets.set(pid, 'stage');
       pressDown(p);
     }
   }
 
   function onMove(p) {
-    if (!view.pressing || view.pressedId !== 'stage') return;
+    const pid = p.id === undefined ? 0 : p.id;
+    if (pointerTargets.get(pid) !== 'stage' || !view.pressing) return;
     const unit = Math.max(120, layout.stage.r * 1.7);
     const off = spring.dragToOffset(p.x - view.pressX, p.y - view.pressY, unit);
     view.dragX = off.x;
@@ -165,29 +181,29 @@ function createGame({ platform, config = {} }) {
   }
 
   function onUp(p, cancelled = false) {
-    if (view.pressedId === 'start' && phase === 'play') { view.pressedId = ''; return; }
+    const pid = p.id === undefined ? 0 : p.id;
+    const target = pointerTargets.get(pid);
+    pointerTargets.delete(pid);
+    if (target === undefined) return;
 
-    if (view.pressedId === 'stage' && view.pressing) {
+    if (target === 'stage') {
       view.pointers = Math.max(0, view.pointers - 1);
       if (view.pointers === 0) {
         view.pressing = false;
         view.dragX = 0;
         view.dragY = 0;
         view.holdTime = 0;
-        if (crisp.broken && !cancelled) synth.softRelease();
+        if (crisp.broken && !cancelled && profile.sound) synth.softRelease();
       }
-      view.pressedId = '';
       return;
     }
 
-    if (view.pressedId && view.pressedId !== 'outside') {
-      const id = view.pressedId;
-      view.pressedId = '';
-      if (cancelled) return;
-      activate(id);
-    } else {
-      view.pressedId = '';
-    }
+    if (target === 'start') return;
+
+    refreshPressedId();
+    if (cancelled) return;
+    if (target === 'recoat') activate('recoat');
+    else if (target.startsWith('btn:')) activate(target.slice(4));
   }
 
   function activate(id) {

@@ -257,3 +257,38 @@ test('压力测试：连续 60 只无 NaN、粒子不失控', () => {
   assert.ok(Number.isFinite(s.spring) && Number.isFinite(s.pressure));
   assert.ok(s.particles < 400, `粒子数应受控，实际 ${s.particles}`);
 });
+
+test('多指边界：一指按住舞台、另一指点音效，松手后压力不会卡住继续涨', () => {
+  const p = createFakePlatform();
+  const g = boot(p);
+  g.beginForTest();
+  const c = stageCenter(g);
+  p._touch.start([{ id: 1, x: c.x, y: c.y }]);          // 手指 1 按住舞台
+  p.step(100);
+  const snd = g.snapshot().layout.actions.find((a) => a.id === 'sound');
+  p._touch.start([{ id: 2, x: snd.x + 10, y: snd.y + 10 }]); // 手指 2 点音效
+  p._touch.end([{ id: 2, x: snd.x + 10, y: snd.y + 10 }]);
+  assert.equal(g.snapshot().sound, false, '音效被切换');
+  p.step(200);
+  p._touch.end([{ id: 1, x: c.x, y: c.y }]);             // 松开舞台
+  const pressureAfterRelease = g.snapshot().pressure;
+  p.step(400);
+  p.step(500);
+  assert.equal(g.snapshot().pressure, pressureAfterRelease, '松手后压力不应再增长');
+  assert.equal(g.snapshot().broken, false);
+});
+
+test('一指按住舞台、另一指也按舞台：两指都抬起才结束按压', () => {
+  const p = createFakePlatform();
+  const g = boot(p);
+  g.beginForTest();
+  const c = stageCenter(g);
+  p._touch.start([{ id: 1, x: c.x, y: c.y }]);
+  p._touch.start([{ id: 2, x: c.x + 20, y: c.y }]);
+  let t = 0;
+  p.step(t += 50);
+  p._touch.end([{ id: 1, x: c.x, y: c.y }]); // 只抬起一根
+  for (let i = 0; i < 40 && !g.snapshot().broken; i++) p.step(t += 50);
+  assert.equal(g.snapshot().broken, true, '还有一根手指按着，应继续加压直到碎');
+  p._touch.end([{ id: 2, x: c.x + 20, y: c.y }]);
+});
