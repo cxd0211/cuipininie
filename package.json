@@ -1,0 +1,16 @@
+{
+  "name": "cuipininie",
+  "version": "0.1.0",
+  "private": true,
+  "description": "脆皮捏捏 · 抖音小游戏（原生 Canvas 2D，无引擎、无第三方依赖）",
+  "license": "MIT",
+  "type": "commonjs",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "bundle": "node tools/bundle.mjs",
+    "preview": "node tools/serve.mjs",
+    "test:browser": "node tests/preview.mjs",
+    "check": "node tools/check.mjs"
+  }
+}

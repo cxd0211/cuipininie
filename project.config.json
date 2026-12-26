@@ -1,0 +1,10 @@
+{
+  "appid": "",
+  "projectname": "脆皮捏捏",
+  "description": "脆皮捏捏 · 抖音小游戏：按住或连点敲开糖壳桃桃的焦糖脆壳，咔嚓碎掉，再揉软芯。",
+  "setting": {
+    "es6": true,
+    "minified": true,
+    "urlCheck": false
+  }
+}

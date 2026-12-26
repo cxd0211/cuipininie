@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#FFF7EC">
+<link rel="icon" href="data:,">
+<title>脆皮捏捏 · 浏览器预览</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #FFF7EC; overflow: hidden; overscroll-behavior: none; }
+  canvas { display: block; width: 100vw; height: 100vh; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; outline: none; }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="脆皮捏捏"></canvas>
+<script>
+  // 浏览器适配层会找这个画布；其余全部由与抖音相同的源码绘制。
+  window.__CRISPY_WEB__ = { canvas: document.getElementById('game') };
+</script>
+<script src="./bundle.js"></script>
+</body>
+</html>

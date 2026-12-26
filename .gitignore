@@ -1,0 +1,5 @@
+node_modules/
+.DS_Store
+preview/bundle.js
+tests/.chrome-profile/
+docs/screenshots/*.tmp.png
