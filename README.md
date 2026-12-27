@@ -65,7 +65,7 @@ shareTemplateId: '',    // ← 可选，后台分享配置的模板 id
 ## 本地预览与测试（不需要装任何依赖）
 
 ```bash
-cd 脆皮捏捏
+cd ~/Desktop/项目/源码项目/cuipininie
 node tools/bundle.mjs     # 打包 preview/bundle.js（浏览器里跑的就是要上传的同一份源码）
 node tools/serve.mjs      # → http://127.0.0.1:4173/preview/  （手机同 WiFi：http://<电脑IP>:4173/preview/）
 npm test                  # 62 个 Node 单测
